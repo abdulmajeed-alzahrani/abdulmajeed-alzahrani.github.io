@@ -435,7 +435,7 @@ dialog[open] .modal-card{animation:modalIn .28s cubic-bezier(.2,.9,.3,1.2)}
   .hero-actions{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense}
   .hero-group{display:contents}
   .hero-actions .btn{padding:9px 10px;font-size:.9rem}
-  .hero-actions .btn-primary,.hero-actions .btn-wide{grid-column:1/-1}
+  .hero-actions .btn{grid-column:1/-1}
   .stats{margin-top:20px;padding-top:18px}
   .stat{padding:2px 6px}
   .stat-label{font-size:.8rem}
@@ -890,10 +890,7 @@ dialog[open] .modal-card{animation:modalIn .28s cubic-bezier(.2,.9,.3,1.2)}
     var pdf = (m.pdf || {})[state.lang];
     var files = pdf ? '<a class="btn btn-primary" href="' + esc(pdf) + '" target="_blank" rel="noopener" type="application/pdf" title="' + esc(t.btnPdfTitle) + '">' + icon('download') + '<span>' + esc(t.btnPdf) + '</span></a>' : '';
     var share =
-      '<a class="btn' + (pdf ? '' : ' btn-primary') + '" href="#contact" data-action="nav" data-target="contact">' + icon('mail') + '<span>' + esc(t.btnContact) + '</span></a>' +
-      // في الجوال: الأزرار في عمودين، فيأخذ زر النسخ السطر كاملًا
-      '<button class="btn btn-wide" type="button" data-action="copy-link">' + icon('link') + '<span>' + esc(t.btnCopy) + '</span></button>' +
-      '<button class="btn" type="button" data-action="qr" aria-haspopup="dialog">' + icon('qr') + '<span>' + esc(t.btnQR) + '</span></button>';
+      '<a class="btn' + (pdf ? '' : ' btn-primary') + '" href="#contact" data-action="nav" data-target="contact">' + icon('mail') + '<span>' + esc(t.btnContact) + '</span></a>';
     $('#heroActions').innerHTML = (files ? '<div class="hero-group">' + files + '</div>' : '') + '<div class="hero-group">' + share + '</div>';
     var showFinal = state.countersDone || reduced(), box = $('#stats');
     box.hidden = !stats.length;
@@ -1341,7 +1338,7 @@ const CV_DATA = {
     ],
 
     training: {
-      title: 'التدريب الميداني (سنة كاملة)',
+      title: 'التدريب الميداني (بمجموع سنة كاملة)',
       items: [
         {
           title: 'أخصائي اجتماعي متدرب', org: 'مستشفى حراء العام', location: 'مكة المكرمة',
@@ -1426,7 +1423,7 @@ const CV_DATA = {
     ],
 
     training: {
-      title: 'Field Training (One Year)',
+      title: 'Field Training (One Year in Total)',
       items: [
         {
           title: 'Social Worker Trainee', org: 'Hira General Hospital', location: 'Makkah',
