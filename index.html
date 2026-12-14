@@ -230,7 +230,7 @@ html[lang="en"] .hero-name{letter-spacing:-.01em}
 
 .stats{margin-top:26px;padding-top:22px;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .stat{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 10px 12px;border-radius:16px;color:inherit;transition:transform .25s cubic-bezier(.2,.8,.2,1),background-color .25s}
-/* الأرقام تفاعلية: عند المرور ترتفع البطاقة ويُعاد العدّ ويظهر خط بتدرّج الموقع، والضغط ينقل للقسم المرتبط */
+/* الأرقام تفاعلية: عند المرور ترتفع البطاقة ويظهر خط بتدرّج الموقع، والضغط ينقل للقسم المرتبط */
 .stat::after{content:"";position:absolute;bottom:4px;inset-inline:22%;height:3px;border-radius:3px;background:var(--sig);transform:scaleX(0);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .stat:hover,.stat:focus-visible{background:var(--tint);transform:translateY(-4px)}
 .stat:hover::after,.stat:focus-visible::after{transform:scaleX(1)}
@@ -1225,14 +1225,6 @@ html[dir="ltr"] .footer-band{background:linear-gradient(to bottom right,var(--ba
       state.countersDone = true;
       setTimeout(function () { $$('.stat-num', box).forEach(animateCount); }, reduced() ? 0 : 300);
     };
-    // المرور على أي رقم (أو التركيز عليه بلوحة المفاتيح) يعيد عدّه من الصفر بعد انتهاء العدّ الأول
-    var replay = function (e) {
-      var s = e.target.closest && e.target.closest('.stat');
-      if (!s || !state.countersDone || (e.relatedTarget && s.contains(e.relatedTarget))) return;
-      animateCount($('.stat-num', s), 900);
-    };
-    box.addEventListener('mouseover', replay);
-    box.addEventListener('focusin', replay);
     if (!('IntersectionObserver' in window)) return run();
     var io = new IntersectionObserver(function (en) {
       if (en.some(function (e) { return e.isIntersecting; })) { run(); io.disconnect(); }
