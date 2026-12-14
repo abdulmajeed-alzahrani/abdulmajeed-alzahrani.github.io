@@ -650,7 +650,7 @@ html[dir="ltr"] .footer-band{background:linear-gradient(to bottom right,var(--ba
       sec: { summary: 'الملخص المهني', skills: 'الكفاءات الأساسية', experience: 'الخبرات المهنية', education: 'المؤهلات العلمية', courses: 'التطوير المهني', contact: 'معلومات التواصل' },
       available: 'متاح لفرص العمل', btnContact: 'تواصل معي', btnCopy: 'نسخ رابط السيرة', btnQR: 'رمز QR',
       btnPdf: 'تحميل السيرة PDF', btnPdfTitle: 'فتح السيرة الذاتية بصيغة PDF لعرضها أو تحميلها',
-      whatsapp: 'تواصل عبر واتساب', photoAlt: 'صورة {name}',
+      whatsapp: 'تواصل عبر واتساب', linkedin: 'حسابي في لينكد إن', photoAlt: 'صورة {name}',
       expandAll: 'عرض الكل', collapseAll: 'طي الكل',
       present: 'حتى الآن', current: 'حالي', lessThanMonth: 'أقل من شهر', comma: '، ',
       search: 'ابحث في الدورات', searchPh: 'ابحث باسم الدورة أو الجهة…', provider: 'الجهة المقدمة', allProviders: 'جميع الجهات',
@@ -677,7 +677,7 @@ html[dir="ltr"] .footer-band{background:linear-gradient(to bottom right,var(--ba
       sec: { summary: 'Professional Summary', skills: 'Core Competencies', experience: 'Professional Experience', education: 'Education', courses: 'Professional Development', contact: 'Contact Information' },
       available: 'Open to work', btnContact: 'Contact me', btnCopy: 'Copy CV link', btnQR: 'QR code',
       btnPdf: 'Download CV (PDF)', btnPdfTitle: 'Open the CV as a PDF to view or download it',
-      whatsapp: 'Chat on WhatsApp', photoAlt: 'Photo of {name}',
+      whatsapp: 'Chat on WhatsApp', linkedin: 'My LinkedIn profile', photoAlt: 'Photo of {name}',
       expandAll: 'Expand all', collapseAll: 'Collapse all',
       present: 'Present', current: 'Current', lessThanMonth: 'Less than a month', comma: ', ',
       search: 'Search courses', searchPh: 'Search by course or provider…', provider: 'Provider', allProviders: 'All providers',
@@ -903,6 +903,7 @@ html[dir="ltr"] .footer-band{background:linear-gradient(to bottom right,var(--ba
     var m = META();
     $('#footerSocial').innerHTML =
       (m.whatsapp ? '<li><a class="social" href="' + esc(m.whatsapp) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(t.whatsapp) + '" title="' + esc(t.whatsapp) + '">' + waIcon() + '</a></li>' : '') +
+      (m.linkedin && m.linkedin[state.lang] ? '<li><a class="social" href="' + esc(m.linkedin[state.lang]) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(t.linkedin) + '" title="' + esc(t.linkedin) + '"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></a></li>' : '') +
       (m.email ? '<li><a class="social" href="mailto:' + esc(m.email) + '" aria-label="' + esc(t.mailMe) + '" title="' + esc(t.mailMe) + '">' + icon('mail') + '</a></li>' : '');
     // سطر الحقوق بالإنجليزية في اللغتين (data-keep-digits يُبقي أرقام السنة إنجليزية)
     $('#footerText').textContent = '© ' + new Date().getFullYear() + ' · Created by ' + CV_DATA.en.name;
@@ -1240,6 +1241,7 @@ html[dir="ltr"] .footer-band{background:linear-gradient(to bottom right,var(--ba
       var h = a.getAttribute('href') || '';
       if (/\.pdf$/i.test(h)) gcSend('click-cv-pdf-' + state.lang, 'تحميل السيرة PDF', true);
       else if (/wa\.me/.test(h)) gcSend('click-whatsapp', 'واتساب', true);
+      else if (/linkedin\.com/.test(h)) gcSend('click-linkedin', 'لينكد إن', true);
       else if (/^mailto:/.test(h)) gcSend('click-email', 'البريد', true);
       else if (/^tel:/.test(h)) gcSend('click-call', 'اتصال', true);
     }, true);
@@ -1366,6 +1368,11 @@ const CV_DATA = {
     publicUrl: 'https://abdulmajeed-alzahrani.github.io/',
     // اسم حساب عدّاد الزيارات في GoatCounter (اللوحة على https://<الاسم>.goatcounter.com). اتركه فارغًا لإيقاف العدّاد.
     goatcounter: 'majeedrlit',
+    // حساب لينكد إن (أيقونة أسفل الصفحة): النسخة الإنجليزية من الموقع تفتح واجهة لينكد إن الإنجليزية
+    linkedin: {
+      ar: 'https://www.linkedin.com/in/abdulmajeed-alzahrani-sw',
+      en: 'https://www.linkedin.com/in/abdulmajeed-alzahrani-sw?locale=en-US'
+    },
     email: 'majeedrlit@gmail.com',
     phone: '+966538211069',            // يُستخدم للاتصال (بلا مسافات)
     phoneDisplay: '0538211069',        // كما يظهر في الصفحة وفي ملفات السيرة (بدون رمز الدولة)
