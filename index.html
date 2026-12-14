@@ -181,7 +181,8 @@ html[lang="en"] .splash-title{font-size:.82rem;letter-spacing:.16em;text-transfo
 
 @media (max-width:860px){
   .topbar-inner{height:auto;flex-wrap:wrap;padding:8px 14px 0;gap:10px}
-  .brand{flex:1}
+  /* الضغط على الاسم فقط: الرابط بحجم الشعار، والمسافة الفارغة بعده ليست جزءًا منه */
+  .brand{flex:0 0 auto;margin-inline-end:auto}
   .brand-logo{width:92px;height:42px}
   .nav{order:3;flex-basis:100%;justify-content:flex-start;margin:0 -14px;padding:0 6px 4px}
 }
@@ -228,8 +229,15 @@ html[lang="en"] .hero-name{letter-spacing:-.01em}
 .btn-sm .ico{width:16px;height:16px}
 
 .stats{margin-top:26px;padding-top:22px;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.stat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 10px}
-.stat + .stat{border-inline-start:1px solid var(--border)}
+.stat{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 10px 12px;border-radius:16px;color:inherit;transition:transform .25s cubic-bezier(.2,.8,.2,1),background-color .25s}
+/* الأرقام تفاعلية: عند المرور ترتفع البطاقة ويُعاد العدّ ويظهر خط بتدرّج الموقع، والضغط ينقل للقسم المرتبط */
+.stat::after{content:"";position:absolute;bottom:4px;inset-inline:22%;height:3px;border-radius:3px;background:var(--sig);transform:scaleX(0);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.stat:hover,.stat:focus-visible{background:var(--tint);transform:translateY(-4px)}
+.stat:hover::after,.stat:focus-visible::after{transform:scaleX(1)}
+.stat:hover .stat-num,.stat:focus-visible .stat-num{color:var(--primary)}
+.stat:active{transform:translateY(-1px) scale(.98)}
+.stat + .stat::before{content:"";position:absolute;inset-inline-start:0;top:16%;bottom:16%;width:1px;background:var(--border);transition:opacity .2s}
+.stat:hover::before,.stat:hover + .stat::before,.stat:focus-visible::before,.stat:focus-visible + .stat::before{opacity:0}
 /* الأرقام بلون واحد صريح وبنفس خط الموقع (بلا تدرّج لوني) لتكون واضحة ومحددة */
 .stat-num{font-family:var(--font);font-size:clamp(2rem,1.5rem + 1.6vw,2.7rem);font-weight:600;line-height:1.15;color:#18204e}
 .stat-label{color:var(--muted);font-size:.9rem;line-height:1.45}
@@ -447,7 +455,7 @@ html[dir="ltr"] .footer-band{background:linear-gradient(to bottom right,var(--ba
   .hero-actions .btn{padding:9px 10px;font-size:.9rem}
   .hero-actions .btn{grid-column:1/-1}
   .stats{margin-top:20px;padding-top:18px}
-  .stat{padding:2px 6px}
+  .stat{padding:8px 6px 14px}
   .stat-label{font-size:.8rem}
   .card{padding:22px 16px;border-radius:18px}
   .card-ico{width:38px;height:38px}
@@ -922,8 +930,10 @@ html[dir="ltr"] .footer-band{background:linear-gradient(to bottom right,var(--ba
     box.hidden = !stats.length;
     box.innerHTML = stats.map(function (s) {
       var v = +s.value || 0, dec = Number.isInteger(v) ? 0 : 1;
-      return '<div class="stat"><span class="stat-num" data-to="' + v + '" data-dec="' + dec + '">' + (showFinal ? v : 0).toFixed(dec) + '</span>' +
-        '<span class="stat-label">' + esc(s[state.lang] || '') + '</span></div>';
+      var tag = s.target ? 'a' : 'div',
+        link = s.target ? ' href="#' + esc(s.target) + '" data-action="nav" data-target="' + esc(s.target) + '"' : '';
+      return '<' + tag + ' class="stat"' + link + '><span class="stat-num" data-to="' + v + '" data-dec="' + dec + '">' + (showFinal ? v : 0).toFixed(dec) + '</span>' +
+        '<span class="stat-label">' + esc(s[state.lang] || '') + '</span></' + tag + '>';
     }).join('');
   }
 
@@ -1195,14 +1205,17 @@ html[dir="ltr"] .footer-band{background:linear-gradient(to bottom right,var(--ba
     }, { threshold: 0.06, rootMargin: '0px 0px -30px 0px' });
     els.forEach(function (e) { io.observe(e); });
   }
-  function animateCount(el) {
+  function animateCount(el, dur) {
     var to = parseFloat(el.getAttribute('data-to')) || 0, dec = +el.getAttribute('data-dec') || 0;
     if (reduced()) { el.textContent = localDigits(to.toFixed(dec)); return; }
-    var dur = 1400, t0 = performance.now();
+    if (el._counting) return;
+    el._counting = true;
+    dur = dur || 1400;
+    var t0 = performance.now();
     (function step(now) {
       var p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
       el.textContent = localDigits((to * e).toFixed(dec));
-      if (p < 1) requestAnimationFrame(step);
+      if (p < 1) requestAnimationFrame(step); else el._counting = false;
     })(t0);
   }
   function setupCounters() {
@@ -1212,6 +1225,14 @@ html[dir="ltr"] .footer-band{background:linear-gradient(to bottom right,var(--ba
       state.countersDone = true;
       setTimeout(function () { $$('.stat-num', box).forEach(animateCount); }, reduced() ? 0 : 300);
     };
+    // المرور على أي رقم (أو التركيز عليه بلوحة المفاتيح) يعيد عدّه من الصفر بعد انتهاء العدّ الأول
+    var replay = function (e) {
+      var s = e.target.closest && e.target.closest('.stat');
+      if (!s || !state.countersDone || (e.relatedTarget && s.contains(e.relatedTarget))) return;
+      animateCount($('.stat-num', s), 900);
+    };
+    box.addEventListener('mouseover', replay);
+    box.addEventListener('focusin', replay);
     if (!('IntersectionObserver' in window)) return run();
     var io = new IntersectionObserver(function (en) {
       if (en.some(function (e) { return e.isIntersecting; })) { run(); io.disconnect(); }
@@ -1333,11 +1354,11 @@ const CV_DATA = {
     pdf: { ar: 'Abdulmajeed-Alzahrani-CV-AR.pdf', en: 'Abdulmajeed-Alzahrani-CV-EN.pdf' },
     // مجموع ساعات الدورات التدريبية (يظهر في قسم التطوير المهني وفي ملفي PDF)
     trainingHours: 141,
-    // الأرقام الثلاثة في بطاقة التعريف (القيمة والعنوان باللغتين)
+    // الأرقام الثلاثة في بطاقة التعريف (القيمة والعنوان باللغتين، والقسم الذي يُفتح عند الضغط على الرقم)
     stats: [
-      { value: 2, ar: 'سنوات الخبرة', en: 'Years of experience' },
-      { value: 6, ar: 'مجالات ميدانية', en: 'Field sectors' },
-      { value: 141, ar: 'ساعة تدريبية', en: 'Training hours' }
+      { value: 2, ar: 'سنوات الخبرة', en: 'Years of experience', target: 'experience' },
+      { value: 6, ar: 'مجالات ميدانية', en: 'Field sectors', target: 'experience' },
+      { value: 141, ar: 'ساعة تدريبية', en: 'Training hours', target: 'courses' }
     ]
   },
 
